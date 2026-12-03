@@ -127,7 +127,9 @@ summary:hover { background: var(--bg); }
     <button class="tab" role="tab" id="tab-demo" aria-controls="demo-panel">Demo</button>
   </nav>
 
-  <article id="memo-panel" role="tabpanel" aria-labelledby="tab-memo"><p>When a vendor is breached, the first question is who to notify and by when. Vanta's Customer Commitments lists each customer's notification window. A human still has to decide which contracts apply, work out when each clock started, and write each notice. I built an agent prototype that does that work. You tell Incident Clock what happened, then it reads each contract, decides who is owed notice, calculates each deadline in code, and drafts each notice for counsel. In a test with three fictional customers and one vendor breach, it got all 3 notify decisions and both deadlines right in each of 3 runs.</p>
+  <article id="memo-panel" role="tabpanel" aria-labelledby="tab-memo"><p>When a vendor is breached, the first question is who to notify and by when. Vanta's Customer Commitments lists each customer's notification window. A human still has to decide which contracts apply, work out when each clock started, and write each notice. I built an agent prototype that does that work. You tell Incident Clock what happened, then it reads each contract, decides who is owed notice, calculates each deadline in code, and drafts each notice for counsel.</p>
+<p><strong><a href="#demo">Try the demo</a></strong> · <strong><a href="https://github.com/jungerland/incident-clock">Code and full results</a></strong></p>
+<p><strong>Status:</strong> In a test with three fictional customers and one vendor breach, Incident Clock made all 3 notify decisions and set both deadlines correctly in each of 3 runs. Demo with fictional data.</p>
 <p><strong>The test incident:</strong> ExampleCo is a fictional Vanta customer, a data and AI platform that sells to banks, retailers and hospitals. The table below lists three of ExampleCo's own customers. Labelforge, ExampleCo's data-labeling vendor, finds a login with a stolen credential at 6:00 AM PT on Nov 2 and tells ExampleCo at 3:00 PM PT. Labelforge doesn't yet know what was viewed. The time now is 4:00 PM PT on Nov 2.</p>
 <div class="tw"><table>
 <thead>
@@ -165,11 +167,11 @@ summary:hover { background: var(--bg); }
 </table></div>
 <p><em>Table notes</em></p>
 <ul>
-<li>The numbers in parentheses are contract sections. </li>
-<li>Tokenized means names and account numbers were replaced with tokens. </li>
+<li>The numbers in parentheses are contract sections.</li>
+<li>Tokenized means names and account numbers were replaced with tokens.</li>
 <li>Safe Harbor means 18 kinds of identifier were removed.</li>
 </ul>
-<p>I shortened the wording in this table by hand. To view the agent's unedited output, the contract wording behind each decision, and the draft notices, check out the <a href="#demo">demo</a>.</p>
+<p>I shortened the wording in this table by hand. The <a href="#demo">demo</a> shows the agent's unedited output, the contract wording behind each decision, and the draft notices.</p>
 <h2>The problem</h2>
 <p>Aaron Kiemele, Perforce's CISO, describes the problem in Vanta's launch post: "When an incident happens, the first question is always: who do we need to notify, and by when?" He calls Customer Commitments "exactly the kind of structure we need to plug into our incident response workflows."</p>
 <p>My online research indicated what ships today: during an incident, you can filter by event type and affected data to see which customers require notice, their notification windows (such as 24 or 72 hours), and their contacts. A person still does that filtering by hand. I didn't see a way to determine how the incident applies to each contract, or to calculate a notification deadline from discovery time, so that's the focus of this agent.</p>
@@ -180,29 +182,82 @@ summary:hover { background: var(--bg); }
 <li><strong>Which time limit applies?</strong> The bank's contract also has a 72-hour term in an exhibit and a 6-hour term for subcontractors. Neither is the deadline for notifying the bank.</li>
 </ul>
 <h2>What I built</h2>
-<p>A working prototype with an eval. Try the <a href="#demo">demo</a>, or see the <a href="https://github.com/jungerland/vanta-commitments">code and full results</a>.</p>
 <p>It runs in two steps. The first reads each contract once and extracts its commitments, each with a quote and how it differs from the company's standard terms. The second runs when an incident happens and uses that list, the contract text, and a log of what was sent to the vendor.</p>
-<p>I wrote the expected answers before writing any agent code, including 19 traps: places in the contracts where the obvious reading is wrong. Across the 3 customer contracts and the standard terms, in each of 3 runs:</p>
-<ul>
-<li>71 of 71 required commitments found with exact quotes</li>
-<li>19 of 19 traps handled</li>
-<li>3 of 3 notify decisions and 2 of 2 deadlines correct</li>
-</ul>
-<p>Of 416 quotes the model proposed, one wasn't word for word in the contract, and code rejected it. Cost at list price on the most capable model was about 27 cents per contract to extract and 15 cents per customer per incident.</p>
+<p>I wrote the expected answers before writing any agent code, including 19 traps: places in the contracts where the obvious reading is wrong. They cover the 3 customer contracts and ExampleCo's standard terms. Results, in each of 3 runs:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Required commitments found with exact quotes</td>
+<td>71 of 71</td>
+</tr>
+<tr>
+<td>Traps handled</td>
+<td>19 of 19</td>
+</tr>
+<tr>
+<td>Notify decisions correct</td>
+<td>3 of 3</td>
+</tr>
+<tr>
+<td>Deadlines correct</td>
+<td>2 of 2</td>
+</tr>
+<tr>
+<td>Quotes not word for word in the contract</td>
+<td>1 of 416, rejected by code</td>
+</tr>
+<tr>
+<td>Cost to read one contract</td>
+<td>about 27 cents (Opus), 12 cents (Sonnet 5.5)</td>
+</tr>
+<tr>
+<td>Cost per customer per incident</td>
+<td>about 15 cents (Opus)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Costs are at list price.</p>
 <p>The agent also flagged something I hadn't put in my expected answers, in 2 of 3 runs. The bank's contract allows Labelforge only de-identified data, the log shows tokenized data, and the contract lists those as different things. That may be a transfer the bank never allowed.</p>
 <h2>Product decisions</h2>
 <ol>
-<li><strong>Start from the incident, not a filter.</strong>  A human says what happened in plain words. The agent works out which contracts are affected, because that's the slow part during an incident.</li>
+<li><strong>Start from the incident, not a filter.</strong> A human says what happened in plain words. The agent works out which contracts are affected, because that's the part the filter leaves to a person.</li>
 <li><strong>The model reads, code decides.</strong> The model is good at judgment: does tokenized feedback count as bank data? It's the wrong place for the final say. Code works out which data the vendor held, checks every quote and recipient against the contract, takes the time limit from the extracted commitment, and does the deadline arithmetic. Anything that fails a check goes to human review.</li>
 <li><strong>"No" needs the same evidence as "yes."</strong> A wrong no is the costliest mistake here, because nobody gets told. So the health system's no cites contract wording and depends on how the data was de-identified. To test that, I changed the log to say a limited data set, which this contract treats as protected. The answer changed to yes.</li>
-<li><strong>Draft for counsel, never send.</strong> A notice is a legal statement. My first version wrote "we have instructed that all logs be preserved" in the bank's draft, which the incident report never said. No check caught it. I found it by reading the drafts. The instructions now tell the agent to leave a placeholder for steps taken, and none of the 7 later drafts made that claim. A code check can't catch every false sentence, so human review of each notice stays.</li>
+<li><strong>Draft for counsel, never send.</strong> A notice is a legal statement, and a code check can't catch every false sentence, so a person reviews each one. I wouldn't send notices automatically at any stage.</li>
 <li><strong>Read definitions from the contract at incident time.</strong> Extraction was steady on deadlines and recipients, but varied between runs on definitions and subprocessor tables. Those are the parts that decide hard cases, so the incident step reads the contract itself.</li>
-<li><strong>Use a cheaper model for extraction.</strong> Extraction runs prior to any incident, once per contract, and code checks that each quoted passage is word for word in the contract, so I tested it on Sonnet 5.5. Across 3 runs it found all 71 required commitments at under half the cost, about 12 cents per contract. The incident step then got every decision and deadline right from a Sonnet extraction. Haiku 5.5 cost about 1 cent per contract but missed a required commitment in 1 of 3 runs, so I stopped at Sonnet. Decisions stay on Opus, because no code check can catch a confident wrong no.</li>
+<li><strong>Use a cheaper model only where code can check the work.</strong> Extraction on Sonnet 5.5 found all 71 required commitments at under half the cost, and the incident step got every decision and deadline right from it. Decisions stay on Opus, because no code check can catch a confident wrong no.</li>
 </ol>
 <h2>What I deprioritized, and why</h2>
 <ul>
-<li><strong>Checking draft contracts before signing.</strong> Vanta already ships a draft preview and contract analysis. Incident response is where I found the biggest gap.</li>
+<li><strong>Checking draft contracts before signing.</strong> Vanta already ships a draft preview and contract analysis. I found nothing shipped for deciding which contracts an incident triggers, so I started there.</li>
 <li><strong>More contract types.</strong> I cut a fourth and fifth customer because they added reading time without adding a new kind of judgment.</li>
+</ul>
+<h2>What failed, and what's unproven</h2>
+<ul>
+<li><strong>A false sentence in a draft.</strong> My first version wrote "we have instructed that all logs be preserved" in the bank's draft, which the incident report never said. No check caught it. I found it by reading the drafts. The instructions now tell the agent to leave a placeholder for steps taken, and none of the 7 later drafts made that claim.</li>
+<li><strong>The cheapest model wasn't good enough.</strong> Haiku 5.5 cost about 1 cent per contract but missed a required commitment in 1 of 3 runs.</li>
+<li><strong>An unexpected time limit.</strong> In the test where the health data was protected, the agent chose the 5-business-day Security Incident term, not the 10-day breach term I expected. Its reasoning holds together, but a lawyer should check it. It's one run.</li>
+<li><strong>It passes its own test, which isn't the same as working on new contracts.</strong> The contracts, the log and the expected answers are fictional. I designed them and the agent, so the test may share my blind spots. There's no separate set of contracts written after the agent was finished, and I adjusted the instructions twice to fit results I'd seen. No lawyer has reviewed the legal readings.</li>
+<li><strong>No precision number.</strong> The agent also extracted terms my expected answers left out. I didn't score them.</li>
+<li><strong>Vanta's behavior comes from my online research</strong>, not from using the product.</li>
+</ul>
+<h2>How I'd measure it</h2>
+<ul>
+<li><strong>North star:</strong> the percentage of required notices sent before their contractual deadline. This needs a record of which notices went out, which is why sent-notice tracking is first on my build list.</li>
+<li><strong>Guardrail:</strong> the number of no decisions that counsel reverses. This must stay near zero as the agent handles more of the work.</li>
+<li><strong>Numbers the team can move week to week:</strong><ul>
+<li><strong>Time to first draft:</strong> minutes from reporting an incident to a draft ready for counsel.</li>
+<li><strong>Decisions kept:</strong> how often counsel keeps the agent's decision and deadline unchanged.</li>
+<li><strong>Human review rate:</strong> how often a code check sends a row to human review.</li>
+</ul>
+</li>
+<li><strong>Business:</strong> Commitments adoption and retention. Customers who choose to run drills are likely more engaged already, so comparing them with everyone else would overstate the effect. I'd stagger the rollout and compare renewal for customers who have the agent with those who don't have it yet.</li>
 </ul>
 <h2>What I'd build next</h2>
 <ol>
@@ -210,32 +265,20 @@ summary:hover { background: var(--bg); }
 <li><strong>A vendor replacement check.</strong> Pulling a breached vendor can set off its own notices. The bank's contract requires 90 days' notice with no emergency exception. The agent raises this today, but nothing tracks it.</li>
 <li><strong>Learning from counsel's edits.</strong> Each changed decision is a case where someone confirmed the right answer, and it should become a test.</li>
 </ol>
-<h2>How I'd measure it</h2>
-<ul>
-<li><strong>North star:</strong> the percentage of required notices sent before their contractual deadline.</li>
-<li><strong>Guardrail:</strong> the number of no decisions that counsel reverses. This must stay near zero as the agent handles more of the work.</li>
-<li><strong>Numbers the team can move week to week:</strong></li>
-<li><strong>Time to first draft:</strong> minutes from reporting an incident to a draft ready for counsel.</li>
-<li><strong>Decisions kept:</strong> how often counsel keeps the agent's decision and deadline unchanged.</li>
-<li><strong>Human review rate:</strong> how often a code check sends a row to human review.</li>
-<li><strong>Business:</strong> Commitments adoption and retention. I'd compare renewal for two groups: customers who have run an incident or drill through the agent, and customers who haven't.</li>
-</ul>
 <h2>How I'd roll it out</h2>
 <ol>
 <li><strong>Replay past incidents.</strong> Run the agent on customers' real contracts and past incidents, and compare it with what their counsel decided. This replaces my fictional test with a real one.</li>
 <li><strong>Incident drills.</strong> Offer it for tabletop exercises, where a wrong answer costs nothing and teams see their real deadlines.</li>
 <li><strong>Live incidents, with drafts for counsel.</strong> Start with vendor breaches. Every decision shows its contract wording.</li>
 </ol>
-<p>I wouldn't send notices automatically at any stage.</p>
 <h2>Open questions</h2>
 <ul>
 <li>Where does the "what did this vendor hold" answer come from? My test uses a clean log. Most companies may not have one, and that could be the hardest part of the product.</li>
 <li>Who makes the call during an incident: GRC, security or legal? That decides whose queue this belongs in.</li>
-<li>Does Commitments track which customers were notified? My online research didn't settle this.</li>
-<li>In my test where the health data was protected, the agent chose the 5-business-day Security Incident term, not the 10-day breach term I expected. Its reasoning holds together, but a lawyer should check it. It's one run.</li>
+<li>Does Commitments track which customers were notified? My online research didn't settle this, and the north star depends on it.</li>
 </ul>
-<h2>Caveats</h2>
-<p>The contracts, the log and the expected answers are fictional. I designed them and the agent, and built both with Claude Code, so the test may share my blind spots. There's no separate test set. I adjusted the instructions twice to fit results I'd seen: once to catch a term extraction missed, and once to stop the false statement in Decision 4. These results show the agent passes its own test, not how it will do on new contracts. No lawyer has reviewed the legal readings. The agent also extracted terms my expected answers left out, so I don't report a precision number. Of the ones I read, most were real contract terms. Vanta's behavior comes from my online research, not from using the product.</p>
+<h2>My role, and what I built versus adapted</h2>
+<p>I designed the product, the fictional company and contracts, the traps and the expected answers, and decided what to build and what to leave out. I built the agent, the scorers and the demo page with Claude Code. Two patterns came from my earlier prototypes: the quote check and scorer from a contract-reading project, and "the model proposes, code decides" with a human review queue from an invoice-matching agent.</p>
 <h2>Sources</h2>
 <ul>
 <li><a href="https://www.vanta.com/resources/introducing-customer-commitments">Vanta, Introducing Customer Commitments, Feb 25, 2026</a></li>
