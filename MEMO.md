@@ -4,7 +4,7 @@
 
 When a vendor is breached, the first question is who to notify and by when. Vanta's Customer Commitments lists each customer's notification window. A human still has to decide which contracts apply, work out when each clock started, and write each notice. I built an agent prototype that does that work. You tell Incident Clock what happened, then it reads each contract, decides who is owed notice, calculates each deadline in code, and drafts each notice for counsel.
 
-**[Try the demo](https://claude.ai/artifact/3q22aFqYC36LqojnzfnSYK)** · **[Code and full results](https://github.com/jungerland/incident-clock)**
+**[Try the demo](https://claude.ai/artifact/3q22aFqYC36LqojnzfnSYK#demo)** · **[Code and full results](https://github.com/jungerland/incident-clock)**
 
 **Status:** In a test with three fictional customers and one vendor breach, Incident Clock made all 3 notify decisions and set both deadlines correctly in each of 3 runs. Demo with fictional data.
 
@@ -22,7 +22,7 @@ When a vendor is breached, the first question is who to notify and by when. Vant
 - Tokenized means names and account numbers were replaced with tokens.
 - Safe Harbor means 18 kinds of identifier were removed.
 
-I shortened the wording in this table by hand. The [demo](https://claude.ai/artifact/3q22aFqYC36LqojnzfnSYK) shows the agent's unedited output, the contract wording behind each decision, and the draft notices.
+I shortened the wording in this table by hand. The [demo](https://claude.ai/artifact/3q22aFqYC36LqojnzfnSYK#demo) shows the agent's unedited output, the contract wording behind each decision, and the draft notices.
 
 ## The problem
 

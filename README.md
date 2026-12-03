@@ -2,7 +2,7 @@
 
 A prototype for the first hours after a vendor breach, when the question is who to notify and by when. You describe what happened. Incident Clock reads each customer contract, decides who is owed notice, works out each deadline, and drafts each notice for counsel. Nothing goes to customers without human review.
 
-**[Try the demo](https://claude.ai/artifact/3q22aFqYC36LqojnzfnSYK)** · **[Read the product memo](MEMO.md)**
+**[Try the demo](https://claude.ai/artifact/3q22aFqYC36LqojnzfnSYK#demo)** · **[Read the product memo](MEMO.md)**
 
 All companies and contracts are fictional. I designed the agent and the test, and built both with Claude Code.
 
