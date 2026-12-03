@@ -14,7 +14,7 @@ from commitments.incident import INCIDENT_DIR, clock_words, pretty_time
 ROOT = Path(__file__).resolve().parent.parent
 RUN = ROOT / "runs" / "incidents" / "20261104T103134-incident-v2" / "run-03.json"
 FLIP = ROOT / "runs" / "incidents" / "20261104T103135-incident-v2-flip" / "run-01.json"
-ARTIFACT_LINK = re.compile(r"https://claude\.ai/artifact/\w+")
+ARTIFACT_LINK = re.compile(r"https://claude\.ai/artifact/\w+(?:#[\w-]+)?")
 
 NOTE = ("This page replays recorded output: run 3 of 3 for the three customers, plus one run where the health "
         "system's data was changed to a limited data set. Why, the actions, flags and drafts are the agent's own "
