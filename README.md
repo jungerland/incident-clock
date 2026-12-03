@@ -30,7 +30,7 @@ I wrote the expected answers before writing any agent code, including 19 traps: 
 - Handled 19 of 19 traps
 - Found 71 of 71 required contract commitments, with exact quotes
 
-Cost was about 27 cents per contract to read and 15 cents per customer per incident, at list price on the most capable model.
+Cost was about 27 cents per contract to read and 15 cents per customer per incident, at list price on the most capable model (Opus). Reading on Sonnet 5.5 cost about 12 cents per contract and still found all 71 commitments.
 
 ## Decisions I made
 
@@ -54,6 +54,10 @@ Cost was about 27 cents per contract to read and 15 cents per customer per incid
 3. Use it on live vendor breaches, with drafts for counsel.
 
 I'd measure success by the percentage of required notices sent before their deadline, and watch how many no decisions counsel reverses. That number must stay near zero.
+
+## My role, and what I built versus adapted
+
+I designed the product, the fictional company and contracts, the traps and the expected answers, and decided what to build and what to leave out. I built the agent, the scorers and the demo page with Claude Code. Two patterns came from my earlier prototypes: the quote check and scorer from a contract-reading project, and "the model proposes, code decides" with a human review queue from an invoice-matching agent.
 
 <details>
 <summary>Run it yourself</summary>
